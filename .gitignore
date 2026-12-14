@@ -9,3 +9,8 @@ desktop.ini
 .env
 .env.*
 !.env.example
+
+# File hasil upload dan preprocessing
+static/uploads/*
+static/proses/*
+static/kontur/*

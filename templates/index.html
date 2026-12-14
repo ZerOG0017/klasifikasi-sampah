@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Klasifikasi Sampah</title>
+
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/style.css') }}"
+    />
+  </head>
+
+  <body>
+    <!-- HEADER -->
+    <header class="navbar">
+      <div class="brand">
+        <div class="brand-icon">♻</div>
+        <div>
+          <h1>Klasifikasi Sampah</h1>
+          <p>Identifikasi jenis sampah berdasarkan bentuk citra</p>
+        </div>
+      </div>
+
+      <nav class="nav-menu">
+        <a href="#upload" class="nav-link active">▧ Uji Foto</a>
+        <a href="#dataset" class="nav-link">▤ Dataset</a>
+        <a href="#tentang" class="nav-link">ⓘ Tentang</a>
+      </nav>
+    </header>
+
+    <main class="main-layout">
+      <!-- PANEL UPLOAD -->
+
+      <aside class="upload-panel" id="upload">
+        <form method="POST" enctype="multipart/form-data" id="uploadForm">
+          <label for="foto" class="upload-area" id="uploadArea">
+            <div class="upload-icon">☁</div>
+            <h2>Unggah Foto Sampah</h2>
+            <p>Pilih foto kaleng atau botol plastik</p>
+            <p class="format-info">Format: JPG, JPEG, PNG</p>
+
+            <span class="upload-button">▱ Pilih Foto</span>
+
+            <input
+              type="file"
+              name="foto"
+              id="foto"
+              accept=".jpg,.jpeg,.png,image/jpeg,image/png"
+              required
+            />
+          </label>
+
+          <!-- PREVIEW FOTO -->
+          <div class="file-info" id="fileInfo" hidden>
+            <img src="" alt="Preview foto" id="previewImage" />
+
+            <div class="file-detail">
+              <strong id="fileName">Nama foto</strong>
+              <span id="fileSize">Ukuran foto</span>
+            </div>
+
+            <button type="button" id="removeFile" class="remove-button">
+              ×
+            </button>
+          </div>
+
+          <button
+            type="submit"
+            class="classify-button"
+            id="classifyButton"
+            disabled
+          >
+            ▷ Uji Klasifikasi
+          </button>
+        </form>
+
+        {% if error %}
+        <p class="error">{{ error }}</p>
+        {% endif %}
+      </aside>
+
+      <!-- PANEL HASIL -->
+      <section class="result-panel" id="hasil">
+        {% if hasil %}
+
+        <div class="section-heading">
+          <span class="heading-icon">▧</span>
+          <h2>Hasil Klasifikasi</h2>
+        </div>
+
+        <!-- HASIL PREDIKSI -->
+        <div class="prediction-row">
+          <div class="prediction-card">
+            <div class="prediction-icon">♻</div>
+
+            <div>
+              <span>Jenis Sampah Terdeteksi</span>
+              <h2>{{ hasil.kelas }}</h2>
+            </div>
+
+            <div class="success-icon">✓</div>
+          </div>
+
+          <div class="distance-card">
+            <span>Jarak Fitur</span>
+            <strong>{{ "%.4f"|format(hasil.jarak) }}</strong>
+          </div>
+        </div>
+
+        <!-- FOTO ASLI -->
+        <h3 class="section-title">Visualisasi Pengolahan Citra</h3>
+
+        <div class="image-gallery">
+          <div class="image-card">
+            <img src="{{ hasil.foto_asli }}" alt="Foto asli" />
+            <span>Foto Asli</span>
+          </div>
+
+          {% for tahap in hasil.tahapan %}
+          <div class="image-card">
+            <img src="{{ tahap.gambar }}" alt="{{ tahap.judul }}" />
+            <span>{{ tahap.judul }}</span>
+          </div>
+          {% endfor %}
+        </div>
+
+        <!-- FITUR BENTUK -->
+        <div class="feature-heading">
+          <span>▥</span>
+          <h3>Nilai Fitur Bentuk</h3>
+        </div>
+
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                {% for fitur in hasil.fitur %}
+                <th>{{ fitur.nama }}</th>
+                {% endfor %}
+              </tr>
+            </thead>
+
+            <tbody>
+              <tr>
+                {% for fitur in hasil.fitur %}
+                <td>{{ "%.6f"|format(fitur.nilai) }}</td>
+                {% endfor %}
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- INFORMASI -->
+        <div class="info-box">
+          <span>ⓘ</span>
+          <p>
+            Hasil klasifikasi berdasarkan kemiripan lima fitur bentuk dengan
+            dataset kaleng dan plastik.
+          </p>
+        </div>
+
+        <div class="reference-info">
+          <p>
+            Foto referensi terdekat: <strong>{{ hasil.nama_referensi }}</strong>
+          </p>
+        </div>
+
+        {% else %}
+
+        <div class="empty-state">
+          <div class="empty-icon">♻</div>
+          <h2>Hasil Klasifikasi</h2>
+          <p>
+            Unggah foto sampah untuk melihat hasil pengolahan citra dan
+            klasifikasi.
+          </p>
+        </div>
+
+        {% endif %}
+      </section>
+    </main>
+
+    <!-- INFORMASI DATASET DAN APLIKASI -->
+    <footer class="footer-info">
+      <div id="dataset">
+        <strong>Dataset</strong>
+        <p>Kelas yang tersedia: Kaleng dan Plastik.</p>
+      </div>
+
+      <div id="tentang">
+        <strong>Tentang Aplikasi</strong>
+        <p>Klasifikasi sampah menggunakan ekstraksi lima fitur bentuk citra.</p>
+      </div>
+    </footer>
+  </body>
+
+<script>
+    const inputFoto = document.getElementById("foto");
+    const fileInfo = document.getElementById("fileInfo");
+    const previewImage = document.getElementById("previewImage");
+    const fileName = document.getElementById("fileName");
+    const fileSize = document.getElementById("fileSize");
+    const removeFile = document.getElementById("removeFile");
+    const classifyButton = document.getElementById("classifyButton");
+    const uploadArea = document.getElementById("uploadArea");
+    const uploadForm = document.getElementById("uploadForm");
+
+    let previewURL = null;
+
+    inputFoto.addEventListener("change", function () {
+        const file = this.files[0];
+
+        if (!file) return;
+
+        const formatDiizinkan = [
+            "image/jpeg",
+            "image/png"
+        ];
+
+        if (!formatDiizinkan.includes(file.type)) {
+            alert("Format foto harus JPG, JPEG, atau PNG.");
+            this.value = "";
+            return;
+        }
+
+        if (previewURL) {
+            URL.revokeObjectURL(previewURL);
+        }
+
+        previewURL = URL.createObjectURL(file);
+
+        previewImage.src = previewURL;
+        fileName.textContent = file.name;
+        fileSize.textContent = (file.size / 1024).toFixed(1) + " KB";
+
+        fileInfo.hidden = false;
+        uploadArea.classList.add("has-file");
+        classifyButton.disabled = false;
+    });
+
+    removeFile.addEventListener("click", function () {
+        inputFoto.value = "";
+
+        previewImage.src = "";
+        fileInfo.hidden = true;
+
+        uploadArea.classList.remove("has-file");
+        classifyButton.disabled = true;
+
+        if (previewURL) {
+            URL.revokeObjectURL(previewURL);
+            previewURL = null;
+        }
+    });
+
+    uploadForm.addEventListener("submit", function () {
+        classifyButton.disabled = true;
+        classifyButton.textContent = "Memproses Foto...";
+    });
+</script>
+</body>
+</html>
+
+</html>
