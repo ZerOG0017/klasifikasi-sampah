@@ -1,27 +1,33 @@
 # Klasifikasi Sampah Berbasis Pengolahan Citra Digital
 
-Project ini merupakan aplikasi pengolahan citra digital untuk membantu proses identifikasi dan klasifikasi objek sampah berdasarkan karakteristik visualnya.
+Project ini merupakan aplikasi pengolahan citra digital untuk membantu identifikasi dan klasifikasi objek sampah berdasarkan karakteristik bentuk citra.
 
-Aplikasi dikembangkan menggunakan Python dan OpenCV dengan tahapan pemrosesan citra seperti preprocessing, segmentasi, deteksi kontur, dan ekstraksi fitur bentuk.
+Aplikasi dikembangkan menggunakan Python, OpenCV, dan Flask. Proses pengolahan citra mencakup preprocessing, segmentasi objek menggunakan U2Net, ekstraksi alpha mask, thresholding, deteksi kontur, dan ekstraksi fitur bentuk.
+
+Klasifikasi dilakukan dengan membandingkan lima fitur bentuk menggunakan metode Euclidean Distance terhadap data fitur referensi.
 
 ## Tujuan Project
 
-- Menerapkan konsep Pengolahan Citra Digital dalam proses identifikasi objek sampah.
-- Melakukan preprocessing dan segmentasi citra untuk memisahkan objek dari latar belakang.
+- Menerapkan konsep Pengolahan Citra Digital dalam identifikasi objek sampah.
+- Memisahkan objek dari latar belakang melalui proses segmentasi.
 - Mendeteksi kontur objek menggunakan OpenCV.
-- Mengekstraksi karakteristik bentuk objek sebagai informasi pendukung klasifikasi.
-- Menyediakan aplikasi berbasis web menggunakan Flask untuk menjalankan proses pengolahan citra.
+- Mengekstraksi karakteristik geometris objek.
+- Mengimplementasikan klasifikasi berdasarkan kemiripan fitur bentuk.
+- Menyediakan aplikasi berbasis web menggunakan Flask.
+- Menampilkan setiap tahapan preprocessing untuk membantu analisis hasil pengolahan citra.
 
 ## Teknologi yang Digunakan
 
 | Teknologi | Kegunaan |
 |---|---|
 | Python | Bahasa pemrograman utama |
-| OpenCV | Pemrosesan dan segmentasi citra |
-| NumPy | Operasi dan pengolahan array citra |
-| Matplotlib | Visualisasi hasil dan fitur |
+| OpenCV | Pemrosesan citra dan deteksi kontur |
+| NumPy | Operasi array dan perhitungan fitur |
+| Matplotlib | Visualisasi hasil pengolahan dan fitur |
 | Flask | Framework aplikasi web |
-| CSV | Penyimpanan hasil ekstraksi fitur |
+| rembg | Segmentasi objek menggunakan U2Net |
+| Pillow | Pemrosesan gambar |
+| CSV | Penyimpanan data hasil ekstraksi fitur |
 
 ## Kategori Dataset
 
@@ -31,61 +37,130 @@ Dataset disusun berdasarkan kategori objek sampah dan kondisi latar belakang.
 - **Plastik** — citra objek plastik dengan latar belakang alami dan putih.
 - **Kaca** — folder kategori telah disiapkan, tetapi dataset belum tersedia.
 
-Beberapa dataset juga memiliki versi gambar berukuran 1024 piksel untuk kebutuhan pengujian dan pemrosesan.
+Beberapa dataset memiliki versi gambar berukuran 1024 piksel untuk kebutuhan pengujian dan pemrosesan.
 
 ## Tahapan Pengolahan Citra
 
-Secara umum, proses pengolahan citra dalam project ini meliputi:
+Pipeline preprocessing utama dalam aplikasi terdiri dari beberapa tahapan:
 
-1. **Input Citra**  
-   Memasukkan gambar objek sampah ke dalam aplikasi atau proses pengujian.
+1. **Input Citra**
 
-2. **Preprocessing**  
-   Melakukan persiapan citra, seperti konversi grayscale dan Gaussian Blur untuk mengurangi noise.
+   Pengguna memasukkan foto objek sampah melalui aplikasi web.
 
-3. **Segmentasi**  
-   Memisahkan objek dari latar belakang menggunakan teknik pengolahan citra.
+2. **Resize dan Kanvas Putih**
 
-4. **Deteksi Kontur**  
-   Mengidentifikasi batas atau bentuk luar objek menggunakan OpenCV.
+   Ukuran gambar disesuaikan agar objek berada dalam kanvas berukuran 1024 × 1024 piksel dengan mempertahankan proporsi gambar.
 
-5. **Ekstraksi Fitur**  
-   Mengambil karakteristik geometris objek, antara lain:
+3. **Segmentasi U2Net**
+
+   Menggunakan model U2Net melalui library rembg untuk memisahkan objek dari latar belakang.
+
+4. **Ekstraksi Alpha Mask**
+
+   Mengambil channel alpha dari hasil segmentasi sebagai informasi mask objek.
+
+5. **Binary Threshold**
+
+   Mengubah alpha mask menjadi citra biner menggunakan nilai threshold 128.
+
+6. **Deteksi Kontur**
+
+   Mendeteksi kontur eksternal dan memilih kontur dengan area terbesar sebagai objek utama.
+
+7. **Ekstraksi Fitur Bentuk**
+
+   Menghitung lima karakteristik geometris objek:
    - Area
    - Perimeter
    - Aspect Ratio
    - Circularity
    - Solidity
 
-6. **Visualisasi dan Penyimpanan**  
-   Menampilkan hasil pengolahan serta menyimpan hasil ekstraksi fitur dalam format CSV dan visualisasi gambar.
+8. **Klasifikasi**
 
-## Struktur Folder
+   Membandingkan fitur citra baru dengan data fitur referensi kaleng dan plastik menggunakan Euclidean Distance dengan normalisasi berdasarkan standar deviasi fitur.
+
+9. **Visualisasi Hasil**
+
+   Menampilkan foto asli, tahapan preprocessing, nilai fitur, dan hasil klasifikasi melalui aplikasi web.
+
+## Metode Ekstraksi Fitur
+
+| Fitur | Keterangan |
+|---|---|
+| Area | Luas area kontur objek |
+| Perimeter | Panjang keliling kontur objek |
+| Aspect Ratio | Perbandingan sisi panjang dan pendek bounding rectangle |
+| Circularity | Tingkat kemiripan bentuk terhadap lingkaran |
+| Solidity | Perbandingan luas kontur dengan luas convex hull |
+
+Area dan Perimeter dinormalisasi berdasarkan ukuran kanvas 1024 × 1024 piksel.
+
+## Metode Klasifikasi
+
+Klasifikasi menggunakan lima fitur bentuk yang dibandingkan dengan data referensi pada folder `hasil_ekstraksi/`.
+
+Metode yang digunakan adalah Euclidean Distance dengan normalisasi standar deviasi setiap fitur.
+
+Data referensi yang digunakan:
+- `fitur_kaleng.csv`
+- `fitur_plastik.csv`
+
+Data referensi dengan jarak fitur paling kecil dipilih sebagai hasil klasifikasi.
+
+**Catatan:** Metode ini merupakan pendekatan klasifikasi berbasis kemiripan fitur, bukan model machine learning yang dilatih menggunakan proses training konvensional.
+
+## Struktur Folder Project
 
 ```text
 klasifikasi-sampah/
 │
 ├── app.py
+├── klasifikasi.py
 ├── uji_dataset.py
+├── README.md
 ├── .gitignore
 │
 ├── dataset/
+│   ├── kaca/
 │   ├── kaleng/
-│   │   ├── background_alami/
-│   │   ├── background_alami_1024/
-│   │   ├── background_putih/
-│   │   └── background_putih_1024/
-│   │
-│   ├── plastik/
-│   │   ├── background_alami/
-│   │   ├── background_alami_1024/
-│   │   ├── background_putih/
-│   │   └── background_putih_1024/
-│   │
-│   └── kaca/
+│   └── plastik/
+│
+├── hasil_ekstraksi/
+│   ├── fitur_kaleng_plastik.csv
+│   ├── fitur_klasifikasi.csv
+│   ├── fitur_plastik.csv
+│   ├── perbandingan_kaleng_plastik.csv
+│   ├── visualisasi_fitur_kaleng.png
+│   └── visualisasi_fitur_plastik.png
+│
+├── hasil_kontur_kaleng/
+│   ├── background_alami/
+│   └── background_putih/
+│
+├── hasil_kontur_plastik/
+│   ├── background_alami/
+│   └── background_putih/
 │
 ├── pengujian kaleng/
+│   ├── grabcut_kaleng_bg_alami.py
+│   ├── kontur_kaleng_bg_putih.py
+│   ├── seragamkan_ukuran_alami.py
+│   └── seragamkan_ukuran_putih.py
+│
 ├── pengujian plastik/
+│   ├── segmentasi_plastik.py
+│   └── seragamkan_ukuran.py
+│
+├── preprocessing/
+│   ├── __init__.py
+│   ├── alpha_mask.py
+│   ├── fitur_bentuk.py
+│   ├── kontur.py
+│   ├── pipeline.py
+│   ├── resize.py
+│   ├── segmentasi_u2net.py
+│   └── thresholding.py
 │
 ├── runner/
 │   ├── ekstraksi_fitur_kaleng.py
@@ -94,13 +169,15 @@ klasifikasi-sampah/
 │   ├── visualisasi_fitur_plastik.py
 │   └── visualisasi_perbandingan.py
 │
-├── hasil_ekstraksi/
-├── hasil_kontur_kaleng/
-├── hasil_kontur_plastik/
+├── static/
+│   ├── css/
+│   │   └── style.css
+│   ├── kontur/
+│   ├── proses/
+│   └── uploads/
 │
-└── static/
-    ├── kontur/
-    └── uploads/
+└── templates/
+    └── index.html
 ```
 
 ## Instalasi dan Menjalankan Project
@@ -134,7 +211,7 @@ Windows PowerShell:
 ### 5. Install Library
 
 ```bash
-pip install opencv-python numpy matplotlib flask
+pip install opencv-python numpy matplotlib flask rembg pillow
 ```
 
 ### 6. Jalankan Aplikasi
@@ -143,16 +220,34 @@ pip install opencv-python numpy matplotlib flask
 python app.py
 ```
 
-Jika aplikasi berhasil dijalankan, buka alamat lokal yang ditampilkan pada terminal.
+Jika aplikasi berhasil dijalankan, buka alamat lokal yang ditampilkan pada terminal, biasanya:
+
+```text
+http://127.0.0.1:5000/
+```
+
+Model U2Net dapat diunduh otomatis oleh rembg saat pertama kali digunakan.
 
 ## Hasil Pengolahan
 
-Hasil pengolahan citra dan ekstraksi fitur disimpan pada beberapa folder:
+Beberapa folder digunakan untuk menyimpan hasil proses pengolahan citra:
 
-- `hasil_ekstraksi/` — menyimpan data fitur dalam CSV dan visualisasi.
-- `hasil_kontur_kaleng/` — menyimpan hasil deteksi kontur dan mask kaleng.
-- `hasil_kontur_plastik/` — menyimpan hasil deteksi kontur dan mask plastik.
-- `static/kontur/` — menyimpan gambar hasil pemrosesan untuk aplikasi.
+- `hasil_ekstraksi/` — menyimpan data fitur referensi, CSV, dan visualisasi.
+- `hasil_kontur_kaleng/` — menyimpan hasil pengujian kontur kaleng berdasarkan latar belakang.
+- `hasil_kontur_plastik/` — menyimpan hasil pengujian kontur plastik berdasarkan latar belakang.
+- `static/uploads/` — menyimpan foto yang diunggah melalui aplikasi.
+- `static/proses/` — menyimpan hasil setiap tahapan preprocessing aplikasi.
+- `static/kontur/` — direktori hasil kontur dari proses atau pengujian sebelumnya.
+
+## Pengembangan Selanjutnya
+
+Project masih dalam tahap pengembangan. Beberapa pengembangan yang direncanakan meliputi:
+
+- Eksperimen dan perbandingan beberapa metode segmentasi.
+- Evaluasi kualitas hasil preprocessing dan deteksi kontur.
+- Pengujian kombinasi metode pengolahan citra.
+- Penambahan dataset kategori botol kaca.
+- Evaluasi hasil klasifikasi berdasarkan data pengujian.
 
 ## Repository
 
@@ -160,4 +255,4 @@ GitHub: https://github.com/ZerOG0017/klasifikasi-sampah
 
 ---
 
-**Catatan:** Project ini masih dalam tahap pengembangan. Dataset, metode segmentasi, ekstraksi fitur, dan pengujian dapat diperbarui sesuai perkembangan penelitian.
+**Catatan:** Project ini dikembangkan sebagai implementasi dan eksperimen metode Pengolahan Citra Digital. Metode, dataset, dan fitur aplikasi dapat diperbarui sesuai hasil pengujian dan perkembangan project.
