@@ -211,7 +211,7 @@ Windows PowerShell:
 ### 5. Install Library
 
 ```bash
-pip install opencv-python numpy matplotlib flask rembg pillow
+pip install -r requirements.txt
 ```
 
 ### 6. Jalankan Aplikasi
