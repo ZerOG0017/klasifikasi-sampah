@@ -1,12 +1,16 @@
+
 from pathlib import Path
 import cv2
 
-from .resize import resize_dan_kanvas
+# File yang berada di folder preprocessing/
+from ..resize import resize_dan_kanvas
+from ..kontur import deteksi_kontur
+
+# File yang berada di folder konvensional/
 from .grayscale import ubah_grayscale
 from .gaussian_blur import gaussian_blur
-from .thresholding import binary_threshold
+from .thresholding_konvensional import binary_threshold
 from .morfologi import proses_morfologi
-from .kontur import deteksi_kontur
 
 
 def jalankan_preprocessing_konvensional(
@@ -15,7 +19,6 @@ def jalankan_preprocessing_konvensional(
 ):
     """
     Pipeline preprocessing konvensional:
-
     1. Resize dan kanvas putih
     2. Grayscale
     3. Gaussian Blur
@@ -25,10 +28,7 @@ def jalankan_preprocessing_konvensional(
     """
 
     folder_proses = Path(folder_proses)
-    folder_proses.mkdir(
-        parents=True,
-        exist_ok=True
-    )
+    folder_proses.mkdir(parents=True, exist_ok=True)
 
     tahapan = {}
 
@@ -36,15 +36,10 @@ def jalankan_preprocessing_konvensional(
         nama_file = f"{nama}.png"
         lokasi = folder_proses / nama_file
 
-        berhasil = cv2.imwrite(
-            str(lokasi),
-            hasil
-        )
+        berhasil = cv2.imwrite(str(lokasi), hasil)
 
         if not berhasil:
-            raise IOError(
-                f"Gagal menyimpan {nama_file}"
-            )
+            raise IOError(f"Gagal menyimpan {nama_file}")
 
         tahapan[nama] = nama_file
 
@@ -68,19 +63,10 @@ def jalankan_preprocessing_konvensional(
     simpan_tahap("04_thresholding", mask_awal)
 
     # 5. Morfologi
-    mask_closing, mask_morfologi = proses_morfologi(
-        mask_awal
-    )
+    mask_closing, mask_morfologi = proses_morfologi(mask_awal)
 
-    simpan_tahap(
-        "05_morfologi_closing",
-        mask_closing
-    )
-
-    simpan_tahap(
-        "06_morfologi_opening",
-        mask_morfologi
-    )
+    simpan_tahap("05_morfologi_closing", mask_closing)
+    simpan_tahap("06_morfologi_opening", mask_morfologi)
 
     # 6. Deteksi kontur
     objek, hasil_kontur = deteksi_kontur(

@@ -1,12 +1,14 @@
+
 from flask import Flask, request, render_template, url_for
-from preprocessing.pipeline import jalankan_preprocessing
 from werkzeug.utils import secure_filename
 from pathlib import Path
 import cv2
 import uuid
 
+from preprocessing.pipeline import jalankan_preprocessing
 from preprocessing.fitur_bentuk import ekstraksi_fitur_bentuk
 from klasifikasi import bandingkan_csv, FITUR
+
 
 app = Flask(__name__)
 
@@ -21,8 +23,8 @@ PROSES_DIR.mkdir(parents=True, exist_ok=True)
 
 def ekstraksi_fitur(lokasi):
     """
-    Menjalankan preprocessing melalui pipeline.py,
-    kemudian menghitung lima fitur bentuk objek.
+    Menjalankan preprocessing U2Net,
+    kemudian menghitung fitur bentuk objek.
     """
 
     path_gambar = Path(lokasi)
@@ -33,7 +35,10 @@ def ekstraksi_fitur(lokasi):
 
     folder_proses = PROSES_DIR / path_gambar.stem
 
-    hasil = jalankan_preprocessing(gambar, folder_proses)
+    hasil = jalankan_preprocessing(
+        gambar,
+        folder_proses
+    )
 
     objek = hasil["objek"]
     fitur = ekstraksi_fitur_bentuk(objek)
@@ -74,15 +79,21 @@ def home():
                 foto.save(lokasi)
 
                 try:
+                    # Preprocessing U2Net dan ekstraksi fitur
                     fitur_baru = ekstraksi_fitur(lokasi)
+
+                    # Klasifikasi berdasarkan data referensi
                     referensi, jarak = bandingkan_csv(fitur_baru)
 
+                    # Daftar seluruh tahapan preprocessing
                     daftar_tahapan = [
                         ("01_kanvas", "Resize dan Kanvas Putih"),
-                        ("02_segmentasi_u2net", "Segmentasi U2Net"),
-                        ("03_alpha_mask", "Alpha Mask"),
-                        ("04_binary_mask", "Binary Mask / Thresholding"),
-                        ("05_kontur", "Deteksi Kontur")
+                        ("02_grayscale", "Grayscale"),
+                        ("03_gaussian_blur", "Gaussian Blur"),
+                        ("04_segmentasi_u2net", "Segmentasi U2Net"),
+                        ("05_alpha_mask", "Alpha Mask"),
+                        ("06_binary_mask", "Binary Mask"),
+                        ("07_kontur", "Deteksi Kontur")
                     ]
 
                     tahapan_tampil = []
@@ -98,6 +109,7 @@ def home():
                             )
                         })
 
+                    # Menyiapkan fitur untuk ditampilkan
                     fitur_tampil = [
                         {
                             "nama": nama,
@@ -106,6 +118,7 @@ def home():
                         for nama in FITUR
                     ]
 
+                    # Hasil akhir
                     hasil = {
                         "foto_asli": url_for(
                             "static",
