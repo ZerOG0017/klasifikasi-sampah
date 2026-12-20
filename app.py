@@ -1,4 +1,3 @@
-
 from flask import Flask, request, render_template, url_for
 from preprocessing.pipeline import jalankan_preprocessing
 from werkzeug.utils import secure_filename
