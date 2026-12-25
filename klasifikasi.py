@@ -8,7 +8,8 @@ BASE_DIR = Path(__file__).resolve().parent
 
 CSV_PATHS = [
     BASE_DIR / "hasil_ekstraksi" / "fitur_kaleng.csv",
-    BASE_DIR / "hasil_ekstraksi" / "fitur_plastik.csv"
+    BASE_DIR / "hasil_ekstraksi" / "fitur_plastik.csv",
+    BASE_DIR / "hasil_ekstraksi" / "fitur_kaca.csv"
 ]
 
 FITUR = [

@@ -9,7 +9,6 @@ from preprocessing.pipeline import jalankan_preprocessing
 from preprocessing.fitur_bentuk import ekstraksi_fitur_bentuk
 from klasifikasi import bandingkan_csv, FITUR
 
-
 app = Flask(__name__)
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -19,7 +18,6 @@ PROSES_DIR = BASE_DIR / "static" / "proses"
 
 UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
 PROSES_DIR.mkdir(parents=True, exist_ok=True)
-
 
 def ekstraksi_fitur(lokasi):
     """

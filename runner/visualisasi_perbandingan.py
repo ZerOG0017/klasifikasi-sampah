@@ -7,9 +7,10 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 FILE_KALENG = BASE_DIR / "hasil_ekstraksi" / "fitur_kaleng.csv"
 FILE_PLASTIK = BASE_DIR / "hasil_ekstraksi" / "fitur_plastik.csv"
+FILE_KACA = BASE_DIR / "hasil_ekstraksi" / "fitur_kaca.csv"
 
-OUTPUT_CSV = BASE_DIR / "hasil_ekstraksi" / "fitur_kaleng_plastik.csv"
-OUTPUT_GRAFIK = BASE_DIR / "hasil_ekstraksi" / "perbandingan_kaleng_plastik.png"
+OUTPUT_CSV = BASE_DIR / "hasil_ekstraksi" / "fitur_semua_kelas.csv"
+OUTPUT_GRAFIK = BASE_DIR / "hasil_ekstraksi" / "perbandingan_semua_kelas.png"
 
 FITUR = [
     "Area",
@@ -30,14 +31,26 @@ KOLOM = [
     "Solidity"
 ]
 
+KELAS = ["kaleng", "plastik", "kaca"]
+
 data = {
-    "kaleng": {fitur: [] for fitur in FITUR},
-    "plastik": {fitur: [] for fitur in FITUR}
+    kelas: {fitur: [] for fitur in FITUR}
+    for kelas in KELAS
 }
 
 semua_data = []
 
-for file_csv in [FILE_KALENG, FILE_PLASTIK]:
+daftar_file = [
+    FILE_KALENG,
+    FILE_PLASTIK,
+    FILE_KACA
+]
+
+for file_csv in daftar_file:
+    if not file_csv.exists():
+        print("File tidak ditemukan:", file_csv)
+        continue
+
     with open(file_csv, "r", newline="", encoding="utf-8-sig") as file:
         pembaca = csv.DictReader(file)
 
@@ -47,7 +60,10 @@ for file_csv in [FILE_KALENG, FILE_PLASTIK]:
             if kelas not in data:
                 continue
 
-            semua_data.append(baris)
+            semua_data.append({
+                kolom: baris[kolom]
+                for kolom in KOLOM
+            })
 
             for fitur in FITUR:
                 data[kelas][fitur].append(float(baris[fitur]))
@@ -65,22 +81,25 @@ for i, fitur in enumerate(FITUR):
 
     nilai_kaleng = data["kaleng"][fitur]
     nilai_plastik = data["plastik"][fitur]
+    nilai_kaca = data["kaca"][fitur]
+
+    daftar_nilai = [
+        nilai_kaleng,
+        nilai_plastik,
+        nilai_kaca
+    ]
 
     ax.boxplot(
-        [nilai_kaleng, nilai_plastik],
-        tick_labels=["Kaleng", "Plastik"],
+        daftar_nilai,
+        tick_labels=["Kaleng", "Plastik", "Kaca"],
         widths=0.5
     )
 
-    ax.scatter(
-        [1] * len(nilai_kaleng),
-        nilai_kaleng
-    )
-
-    ax.scatter(
-        [2] * len(nilai_plastik),
-        nilai_plastik
-    )
+    for posisi, nilai in enumerate(daftar_nilai, start=1):
+        ax.scatter(
+            [posisi] * len(nilai),
+            nilai
+        )
 
     ax.set_title(fitur)
     ax.set_xlabel("Jenis Sampah")
@@ -90,7 +109,7 @@ for i, fitur in enumerate(FITUR):
 axes[5].axis("off")
 
 fig.suptitle(
-    "Perbandingan Ekstraksi Fitur Bentuk Kaleng dan Plastik",
+    "Perbandingan Ekstraksi Fitur Bentuk Kaleng, Plastik, dan Kaca",
     fontsize=16
 )
 
@@ -108,6 +127,7 @@ print("\n==============================")
 print("PERBANDINGAN SELESAI")
 print("Jumlah data kaleng:", len(data["kaleng"]["Area"]))
 print("Jumlah data plastik:", len(data["plastik"]["Area"]))
+print("Jumlah data kaca:", len(data["kaca"]["Area"]))
 print("Total data:", len(semua_data))
 print("CSV:", OUTPUT_CSV)
 print("Grafik:", OUTPUT_GRAFIK)
