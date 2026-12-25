@@ -19,9 +19,10 @@ PROSES_DIR = BASE_DIR / "static" / "proses"
 UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
 PROSES_DIR.mkdir(parents=True, exist_ok=True)
 
-def ekstraksi_fitur(lokasi):
+
+def ekstraksi_fitur(lokasi, konfigurasi):
     """
-    Menjalankan preprocessing U2Net,
+    Menjalankan preprocessing sesuai konfigurasi K1, K2, atau K3,
     kemudian menghitung fitur bentuk objek.
     """
 
@@ -31,18 +32,19 @@ def ekstraksi_fitur(lokasi):
     if gambar is None:
         raise ValueError("Foto tidak berhasil dibaca.")
 
-    folder_proses = PROSES_DIR / path_gambar.stem
+    folder_proses = PROSES_DIR / path_gambar.stem / konfigurasi
 
     hasil = jalankan_preprocessing(
         gambar,
-        folder_proses
+        folder_proses,
+        konfigurasi=konfigurasi
     )
 
     objek = hasil["objek"]
     fitur = ekstraksi_fitur_bentuk(objek)
 
     tahapan = {
-        nama: f"{path_gambar.stem}/{file}"
+        nama: f"{path_gambar.stem}/{konfigurasi}/{file}"
         for nama, file in hasil["tahapan"].items()
     }
 
@@ -77,56 +79,71 @@ def home():
                 foto.save(lokasi)
 
                 try:
-                    # Preprocessing U2Net dan ekstraksi fitur
-                    fitur_baru = ekstraksi_fitur(lokasi)
+                    hasil_pengujian = {}
 
-                    # Klasifikasi berdasarkan data referensi
-                    referensi, jarak = bandingkan_csv(fitur_baru)
+                    # Menjalankan ketiga konfigurasi
+                    for konfigurasi in ["K1", "K2", "K3"]:
 
-                    # Daftar seluruh tahapan preprocessing
-                    daftar_tahapan = [
-                        ("01_kanvas", "Resize dan Kanvas Putih"),
-                        ("02_grayscale", "Grayscale"),
-                        ("03_gaussian_blur", "Gaussian Blur"),
-                        ("04_segmentasi_u2net", "Segmentasi U2Net"),
-                        ("05_alpha_mask", "Alpha Mask"),
-                        ("06_binary_mask", "Binary Mask"),
-                        ("07_kontur", "Deteksi Kontur")
-                    ]
+                        # Preprocessing dan ekstraksi fitur
+                        fitur_baru = ekstraksi_fitur(
+                            lokasi,
+                            konfigurasi
+                        )
 
-                    tahapan_tampil = []
+                        # Klasifikasi berdasarkan dataset CSV
+                        referensi, jarak = bandingkan_csv(fitur_baru)
 
-                    for nama, judul in daftar_tahapan:
-                        lokasi_gambar = fitur_baru["tahapan"][nama]
+                        # Menyiapkan lima fitur bentuk
+                        fitur_tampil = [
+                            {
+                                "nama": nama,
+                                "nilai": fitur_baru[nama]
+                            }
+                            for nama in FITUR
+                        ]
 
-                        tahapan_tampil.append({
-                            "judul": judul,
-                            "gambar": url_for(
-                                "static",
-                                filename=f"proses/{lokasi_gambar}"
-                            )
-                        })
+                        # Menyiapkan gambar setiap tahap preprocessing
+                        tahapan_tampil = []
 
-                    # Menyiapkan fitur untuk ditampilkan
-                    fitur_tampil = [
-                        {
-                            "nama": nama,
-                            "nilai": fitur_baru[nama]
+                        nama_tahap = {
+                            "01_kanvas": "Resize dan Kanvas Putih",
+                            "02_grabcut": "Segmentasi GrabCut",
+                            "02_segmentasi_u2net": "Segmentasi U2Net",
+                            "03_alpha_mask": "Alpha Mask",
+                            "04_binary_mask": "Binary Threshold",
+                            "05_closing": "Morphological Closing",
+                            "06_opening": "Morphological Opening",
+                            "07_kontur": "Deteksi Kontur"
                         }
-                        for nama in FITUR
-                    ]
 
-                    # Hasil akhir
+                        for nama, file in fitur_baru["tahapan"].items():
+                            tahapan_tampil.append({
+                                "judul": nama_tahap.get(
+                                    nama,
+                                    nama.replace("_", " ").title()
+                                ),
+                                "gambar": url_for(
+                                    "static",
+                                    filename=f"proses/{file}"
+                                )
+                            })
+
+                        # Menyimpan hasil konfigurasi
+                        hasil_pengujian[konfigurasi] = {
+                            "kelas": referensi["kelas"].capitalize(),
+                            "nama_referensi": referensi["nama"],
+                            "jarak": jarak,
+                            "fitur": fitur_tampil,
+                            "tahapan": tahapan_tampil
+                        }
+
+                    # Hasil seluruh konfigurasi
                     hasil = {
                         "foto_asli": url_for(
                             "static",
                             filename=f"uploads/{nama_unik}"
                         ),
-                        "tahapan": tahapan_tampil,
-                        "fitur": fitur_tampil,
-                        "kelas": referensi["kelas"].capitalize(),
-                        "nama_referensi": referensi["nama"],
-                        "jarak": jarak
+                        "pengujian": hasil_pengujian
                     }
 
                 except Exception as e:
