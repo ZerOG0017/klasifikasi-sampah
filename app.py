@@ -159,7 +159,7 @@ def home():
                     hasil_pengujian = {}
 
                     # Menjalankan ketiga konfigurasi
-                    for konfigurasi in ["K1", "K2", "K3"]:
+                    for konfigurasi in ["K1", "K2", "K3", "K4"]:
 
                         # Preprocessing dan ekstraksi fitur
                         fitur_baru = ekstraksi_fitur(lokasi, konfigurasi)
@@ -186,6 +186,9 @@ def home():
                             "02_segmentasi_u2net": "Segmentasi U2Net",
                             "03_alpha_mask": "Alpha Mask",
                             "04_binary_mask": "Binary Threshold",
+                            "02_grayscale": "Grayscale",
+                            "03_gaussian_blur": "Gaussian Blur",
+                            "04_grabcut": "Segmentasi GrabCut",
                             "05_closing": "Morphological Closing",
                             "06_opening": "Morphological Opening",
                             "07_kontur": "Deteksi Kontur",

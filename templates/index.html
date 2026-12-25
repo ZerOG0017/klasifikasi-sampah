@@ -239,7 +239,7 @@
 
         <div class="section-heading">
           <span class="heading-icon">▧</span>
-          <h2>Hasil Pengujian K1, K2, dan K3</h2>
+          <h2>Hasil Pengujian K1, K2, K3, dan K4</h2>
         </div>
 
         <h3 class="section-title">Foto yang Diuji</h3>
@@ -256,7 +256,7 @@
           <h3>Perbandingan Hasil Klasifikasi</h3>
 
           <p class="config-description">
-            Perbandingan hasil dari tiga konfigurasi preprocessing.
+            Perbandingan hasil dari empat konfigurasi preprocessing.
           </p>
 
           <div class="table-scroll">
@@ -279,7 +279,9 @@
                   <td>
                     {% if kode == "K1" %} GrabCut + Closing + Opening {% elif
                     kode == "K2" %} U2Net + Threshold 128 {% elif kode == "K3"
-                    %} U2Net + Threshold 128 + Closing {% endif %}
+                    %} U2Net + Threshold 128 + Closing {% elif kode == "K4" %}
+                    Grayscale + Gaussian Blur + GrabCut + Closing + Opening {%
+                    endif %}
                   </td>
 
                   <td>{{ data.kelas }}</td>
@@ -326,6 +328,14 @@
               onclick="pilihKonfigurasi('K3', this)"
             >
               K3
+            </button>
+
+            <button
+              type="button"
+              class="config-tab"
+              onclick="pilihKonfigurasi('K4', this)"
+            >
+              K4
             </button>
           </div>
 
@@ -435,7 +445,7 @@
 
           <p>
             Unggah foto sampah untuk melihat perbandingan hasil konfigurasi K1,
-            K2, dan K3.
+            K2, K3, dan K4.
           </p>
         </div>
 
@@ -517,7 +527,7 @@
 
         uploadForm.addEventListener("submit", function () {
           classifyButton.disabled = true;
-          classifyButton.textContent = "Memproses K1, K2, K3...";
+          classifyButton.textContent = "Memproses K1, K2, K3, K4...";
         });
       }
 

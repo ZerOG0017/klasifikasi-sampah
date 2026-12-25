@@ -12,8 +12,8 @@ def segmentasi_grabcut(gambar):
     mask = np.zeros((tinggi, lebar), np.uint8)
 
     # Area tengah gambar dianggap sebagai area objek
-    margin_x = int(lebar * 0.05)
-    margin_y = int(tinggi * 0.05)
+    margin_x = int(lebar * 0.30)
+    margin_y = int(tinggi * 0.10)
 
     rect = (
         margin_x,
